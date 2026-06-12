@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual PPTX to PDF</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 40px 20px; background: #f0f2f5; }
+        .box { background: white; padding: 30px; border-radius: 12px; max-width: 400px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        input { margin: 20px 0; }
+        button { background: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; }
+        #status { margin-top: 15px; color: #555; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Visual PPTX Converter</h2>
+    <p>Converts text, shapes, and images perfectly using a secure cloud engine.</p>
+    <input type="file" id="fileInput" accept=".pptx">
+    <button onclick="uploadFile()">Convert to PDF</button>
+    <div id="status"></div>
+</div>
+
+<script>
+async function uploadFile() {
+    const fileInput = document.getElementById('fileInput');
+    const status = document.getElementById('status');
+    if (!fileInput.files[0]) return alert('Please select a file first!');
+
+    status.innerHTML = "🔄 Uploading and rendering visuals... (Takes a few seconds)";
+    
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+
+    try {
+        // Using a free, open-source document conversion API endpoint
+        const response = await fetch('https://libreoffice.solvberget.no/forms/chromium/convert/html', { 
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) throw new Error('Conversion failed');
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        
+        status.innerHTML = "✅ Done!";
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileInput.files[0].name.replace('.pptx', '.pdf');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    } catch (err) {
+        status.innerHTML = "❌ Error processing visuals. Try a smaller file or use Option 1.";
+    }
+}
+</script>
+
+</body>
+</html>
